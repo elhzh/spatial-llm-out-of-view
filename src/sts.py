@@ -75,7 +75,7 @@ def gen(split, n, workers=8):
 
 
 TWIN_SPLITS = ('train4', 'eval4', 'train5', 'eval5', 'train6', 'train6d', 'eval6', 'train7', 'train7d', 'eval7', 'train8', 'eval8')
-EVAL_SCENES = {'eval3': 300, 'eval4': 400, 'eval5': 400, 'eval6': 600, 'eval7': 600, 'eval8': 600, 'eval9': 600, 'eval9s': 600, 'eval10': 600, 'eval11': 600, 'eval12': 600, 'eval13': 600}
+EVAL_SCENES = {'eval3': 300, 'eval4': 400, 'eval5': 400, 'eval6': 600, 'eval7': 600, 'eval8': 600, 'eval9': 600, 'eval9s': 600, 'eval10': 600, 'eval11': 600, 'eval12': 600, 'eval13': 600, 'eval14': 600}
 
 
 def load(split, i):

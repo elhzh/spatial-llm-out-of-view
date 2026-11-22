@@ -34,5 +34,12 @@ That is why `run.py` runs each one as its own process. Do not import them into o
 | `crop_ablation_r7.py` | block 6, table 2 | Version 3c (64-token look) on eval11 |
 | `look_choice_r8.py` | block 7, table 3 | Zooms on every sighting; look-choosing rules on eval12 |
 | `look_choice_r9.py` | block 7, table 3 | The same on eval13 |
+| `notebook_data.py` | self-notebook (new) | The harness's per-frame notes as text, prompts and training examples. CPU only |
+| `self_notebook.py` | self-notebook (new, not yet run) | Trains and tests the three arms (answer_only, trace_all, notebook). See [docs/07_SELF_NOTEBOOK.md](../docs/07_SELF_NOTEBOOK.md). Not part of `run.py` |
+| `vlm_common.py` | helpers (new) | Loads 3B / 7B (+ a LoRA) on CUDA, Apple MPS or CPU, with the plain image path |
+| `baselines.py` | comparison table (new, not yet run) | Plain 3B / 7B / any LoRA on the twin test, the calculator on estimated or exact positions, import of an `sts.py` run. See [docs/08_BASELINES_AND_PROBES.md](../docs/08_BASELINES_AND_PROBES.md) |
+| `probe_hidden.py` | inside-the-model analysis (new, not yet run) | Hidden states → linear probes for the hidden ball's motion (grouped by twin pair), with a last-frame control |
+| `beyond3d_eval.py` | real video (new, not yet run) | BEYOND3D (HD-EPIC kitchens) for Qwen2.5-VL 3B / 7B: video, last frame only, text only. See [docs/09_BEYOND3D.md](../docs/09_BEYOND3D.md) |
+| `passk_probe.py` | RL readiness (new, not yet run) | Model alone, no training: how often sampled answers get both twins right, and whether answers depend on the twin at all. Decides whether RL has anything to sharpen. Not part of `run.py` |
 
 The docstring at the top of each file says what it does, its stages and its outputs. Each `GATES_*` file named in a docstring holds that round's pass rules. Those files are in the authors' project folder, and the rules are summarised in [docs/04_RESULTS.md](../docs/04_RESULTS.md).

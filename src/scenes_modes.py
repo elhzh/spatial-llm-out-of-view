@@ -140,8 +140,8 @@ def sample_mode_twin(seed, mode, times=(7.0, 8.0, 9.0, 10.0), strict=False):
 
 def _one(args):
     split, i = args
-    base = {'train9': 210_000_000, 'eval9': 200_000_000, 'eval9s': 200_000_000, 'eval10': 230_000_000, 'eval11': 250_000_000, 'eval12': 270_000_000, 'eval13': 290_000_000}[split]  # eval11: sealed set for round 7 (2026-11-08)
-    for tw in sample_mode_twin(base + i, MODES[i % 3], strict=split in ('eval9s', 'eval10', 'eval11', 'eval12', 'eval13')):
+    base = {'train9': 210_000_000, 'eval9': 200_000_000, 'eval9s': 200_000_000, 'eval10': 230_000_000, 'eval11': 250_000_000, 'eval12': 270_000_000, 'eval13': 290_000_000, 'eval14': 310_000_000}[split]  # eval11: sealed set for round 7 (2026-11-08)
+    for tw in sample_mode_twin(base + i, MODES[i % 3], strict=split in ('eval9s', 'eval10', 'eval11', 'eval12', 'eval13', 'eval14')):
         meta = {k: v for k, v in tw.items() if k != 'frames'}
         meta['pair'] = i
         np.savez_compressed(os.path.join(DATA, split, f'{2 * i + tw["twin"]:05d}.npz'), frames=np.stack(tw['frames']),

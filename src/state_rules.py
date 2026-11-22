@@ -237,7 +237,7 @@ _SC = {}
 
 def scenes_of(split):
     if split not in _SC:
-        n = {'eval3': 300}.get(split, 600 if split in ('eval8', 'eval9', 'eval9s', 'eval10', 'eval11', 'eval12', 'eval13', 'train9') else 1200)
+        n = {'eval3': 300}.get(split, 600 if split in ('eval8', 'eval9', 'eval9s', 'eval10', 'eval11', 'eval12', 'eval13', 'eval14', 'train9') else 1200)
         _SC[split] = [sts.load(split, i) for i in range(n)]
         for sc in _SC[split]:
             sc.pop('frames')
@@ -281,7 +281,7 @@ def summarize(rows, split):
     rng = np.random.default_rng(0)
     bs = [100 * np.mean([v for p in rng.choice(pairs, len(pairs)) for v in per[p]]) for _ in range(1000)]
     out['both_ci'] = [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
-    if split in ('eval9', 'eval9s', 'eval10', 'eval11', 'eval12', 'eval13', 'train9'):
+    if split in ('eval9', 'eval9s', 'eval10', 'eval11', 'eval12', 'eval13', 'eval14', 'train9'):
         mode_of = {r['pair']: r['mode'] for r in rows if r['twin'] == 0}
         for m in ('stop', 'reloc', 'turn'):
             vals = [v for k, v in both.items() if mode_of[k[0]] == m]
