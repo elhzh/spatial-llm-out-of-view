@@ -1,3 +1,4 @@
+import os
 """Real-VLM MVE for NowRoPE on Qwen2.5-VL-3B-Instruct (v0.6), oracle(+noise) geometry, synthetic dynamic scenes.
 
 Arms (identical data, LoRA config, steps, seed):
@@ -141,11 +142,23 @@ def gated(cos, sin):
     return cos, sin
 
 
+def model_dtype():
+    """bfloat16 on GPUs that support it natively (A100, L4, H100); float16 on older ones (T4, V100), where bfloat16
+    is emulated or unsupported. SPATIAL_LLM_DTYPE=bfloat16|float16 overrides. Training in float16 is less stable."""
+    name = os.environ.get('SPATIAL_LLM_DTYPE')
+    if name:
+        return getattr(torch, name)
+    if torch.cuda.is_available() and torch.cuda.get_device_capability()[0] < 8:
+        print('note: this GPU has no native bfloat16; loading the model in float16', flush=True)
+        return torch.float16
+    return torch.bfloat16
+
+
 def build(arm, seed):
     from transformers import AutoProcessor, AutoModelForImageTextToText
     torch.manual_seed(seed)
     proc = AutoProcessor.from_pretrained(MODEL, min_pixels=224 * 224, max_pixels=224 * 224)
-    model = AutoModelForImageTextToText.from_pretrained(MODEL, dtype=torch.bfloat16, attn_implementation='sdpa').to('cuda')
+    model = AutoModelForImageTextToText.from_pretrained(MODEL, dtype=model_dtype(), attn_implementation='sdpa').to('cuda')
     for p in model.parameters():
         p.requires_grad_(False)
     lm = model.model.language_model

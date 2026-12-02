@@ -72,6 +72,8 @@ python ../src/baselines.py from_sts --file res_agent_eval14.jsonl --name agent_n
 
 If the pipeline can't be run in time, the `--teacher exact` rows and every plain baseline still work without it.
 
+**On a free T4 (no A100):** section F of the Colab notebook runs only the parts needed for the agent teacher tracks and the eval14 agent score: image features for train3/train8/train9/eval14, the estimator (`state_estimator.py --report ''`), `est_infer.py`, and `state_rules.py --rules ca --report ''`, then `baselines.py calc --src est`. It needs `train3_data.zip` (3,000 ordinary videos + their exact tracks) in Drive. On GPUs without native bfloat16 (T4, V100) the model now loads in float16 (`SPATIAL_LLM_DTYPE` overrides). This path is untested on a T4.
+
 ## Inside-the-model analysis
 
 The question: does the model internally know where the hidden ball went? The twins share an identical last frame, so anything a probe reads about the hidden ball must come from earlier frames.

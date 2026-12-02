@@ -213,6 +213,12 @@ def trace_prompt(names, tr, q):
                                o0=q['options'][0], o1=q['options'][1])
 
 
+def qinfo(q, y, kind):
+    """Bookkeeping for exported examples (ignored by training): the teacher's answer and the true one."""
+    return dict(kind=kind, qtype=q['qtype'], q_t=float(q['t']), differs=bool(q.get('differs', False)),
+                teacher_answer=q['options'][y], true_answer=q['options'][q['label']], teacher_correct=bool(y == q['label']))
+
+
 def video_examples(meta, P, arm, rng, q_per_video=2, p_noise=0.5, teacher_tracks=None, mix_direct=0.0):
     """Training examples for one video. Each: dict(frames=[frame indices], prompt=str, target=str).
     meta: sts.load() output without frames (needs tracks, names, questions).
@@ -236,23 +242,23 @@ def video_examples(meta, P, arm, rng, q_per_video=2, p_noise=0.5, teacher_tracks
                 prev = 'none yet.'
             else:
                 prev = format_note(t - 1, names, noisy(notes[t - 1], rng)) if rng.random() < p_noise else texts[t - 1]
-            ex.append(dict(frames=[t], prompt=step_prompt(names, tr, t, prev), target=texts[t]))
+            ex.append(dict(frames=[t], prompt=step_prompt(names, tr, t, prev), target=texts[t], kind='note', t=t))
         for q in qs:
             r, y = forecast(p7, v7, tr, q)
-            ex.append(dict(frames=[7], prompt=final_prompt(names, tr, texts[7], q), target=forecast_text(names, r, q, y)))
+            ex.append(dict(frames=[7], prompt=final_prompt(names, tr, texts[7], q), target=forecast_text(names, r, q, y), **qinfo(q, y, 'final')))
     elif arm == 'trace_all':
         for q in qs:
             r, y = forecast(p7, v7, tr, q)
             ex.append(dict(frames=list(range(8)), prompt=trace_prompt(names, tr, q),
-                           target='\n'.join(texts) + '\n' + forecast_text(names, r, q, y)))
+                           target='\n'.join(texts) + '\n' + forecast_text(names, r, q, y), **qinfo(q, y, 'trace')))
     elif arm == 'answer_only':
         for q in qs:
-            ex.append(dict(frames=list(range(8)), prompt=q['question'], target=q['options'][q['label']]))
+            ex.append(dict(frames=list(range(8)), prompt=q['question'], target=q['options'][q['label']], **qinfo(q, q['label'], 'direct')))
     else:
         raise ValueError(arm)
     if arm != 'answer_only' and mix_direct > 0:
         for q in qs:
             if rng.random() < mix_direct:
                 _, y = forecast(p7, v7, tr, q)
-                ex.append(dict(frames=list(range(8)), prompt=q['question'], target=q['options'][y]))
+                ex.append(dict(frames=list(range(8)), prompt=q['question'], target=q['options'][y], **qinfo(q, y, 'direct')))
     return ex

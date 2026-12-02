@@ -305,15 +305,21 @@ def tune(rule, src):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--rules', default='', help="comma list (default: all), e.g. 'ca' for the notebook's rule only")
+    ap.add_argument('--report', default='eval8,eval9,eval3', help="splits to score with the tuned parameters ('' = none)")
+    a = ap.parse_args()
+    rules = [r for r in RULES if not a.rules or r in a.rules.split(',')]
     res = {}
     for src in ('orc', 'est'):
-        for rule in RULES:
+        for rule in rules:
             P, score = tune(rule, src)
             r = dict(params=P, train_score=score)
-            for sp in ('eval8', 'eval9', 'eval3'):
+            for sp in [x for x in a.report.split(',') if x]:
                 r[sp] = evaluate(rule, P, sp, src)
             res[f'{rule}/{src}'] = r
-            print(rule, src, json.dumps({k: (v if not isinstance(v, dict) else {a: (round(b, 1) if isinstance(b, float) else b)
+            print(rule, src, json.dumps({k: (v if not isinstance(v, dict) else {a: (round(b, 3) if isinstance(b, float) else b)
                                                                             for a, b in v.items()}) for k, v in r.items()}),
                   flush=True)
     json.dump(res, open(os.path.join(HERE, 'state_rules_results.json'), 'w'), indent=1, default=float)

@@ -63,14 +63,19 @@ class StateEstimator(nn.Module):
 
 def load_split(split, n):
     """feats (n, 8, 64, 2048) bf16 on GPU, colour ids (n, 2), vis (n, 8, 2), own-frame positions (n, 8, 2, 2), tracks."""
-    F_, C, V, P, TR = [], [], [], [], []
+    # filled in place on the GPU: stacking a list first would hold the split twice in CPU memory (train3 alone is
+    # ~6 GB), which overflows a free Colab machine
+    F_, C, V, P, TR = None, [], [], [], []
     for i in range(n):
         sc = sts.load(split, i)
         tr = sts.scene_tracks(split, i, sc)
-        F_.append(torch.load(os.path.join(sts.DATA, 'vcache', split, f'{i:05d}.pt')).view(8, 64, -1))
+        f = torch.load(os.path.join(sts.DATA, 'vcache', split, f'{i:05d}.pt')).view(8, 64, -1)
+        if F_ is None:
+            F_ = torch.empty((n,) + tuple(f.shape), dtype=torch.bfloat16, device='cuda')
+        F_[i] = f.to('cuda', torch.bfloat16)
         C.append([COLORS.index(c) for c in sc['names']])
         V.append(np.array(tr['vis'], bool)); P.append(t7_to_frame(tr)); TR.append(tr)
-    return (torch.stack(F_).cuda(), torch.tensor(C).cuda(), torch.tensor(np.array(V)).cuda(),
+    return (F_, torch.tensor(C).cuda(), torch.tensor(np.array(V)).cuda(),
             torch.tensor(np.array(P), dtype=torch.float32).cuda(), TR)
 
 
@@ -93,6 +98,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--train', default='train3:3000,train8:1200'); ap.add_argument('--steps', type=int, default=3000)
     ap.add_argument('--bs', type=int, default=256); ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--report', default='eval8:600,eval3:300',
+                    help="splits to score after training ('' = none; est_infer.py writes tracks for any split)")
     a = ap.parse_args()
     torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
     t0 = time.time()
@@ -122,7 +129,7 @@ def main():
     del TRN
     model.eval()
     report = {}
-    for sp, n in (('eval8', 600), ('eval3', 300)):
+    for sp, n in ((x.split(':')[0], int(x.split(':')[1])) for x in a.report.split(',') if x):
         feats, cols, vis, pos, TR = load_split(sp, n)
         s, t, b = flat(feats, cols, vis, pos)
         out = run_model(model, feats, cols, s, t, b).view(n, 8, 2, 3).cpu().numpy()

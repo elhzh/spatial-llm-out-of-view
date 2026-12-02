@@ -7,7 +7,9 @@ import os
 import numpy as np
 import torch
 
-MODELS = {'3b': 'Qwen/Qwen2.5-VL-3B-Instruct', '7b': 'Qwen/Qwen2.5-VL-7B-Instruct'}
+MODELS = {'3b': 'Qwen/Qwen2.5-VL-3B-Instruct', '7b': 'Qwen/Qwen2.5-VL-7B-Instruct',
+          '32b': 'Qwen/Qwen2.5-VL-32B-Instruct',   # ~66 GB in bf16: one 80 GB A100, or --quant 4bit (~20 GB) on a 40 GB one
+          '72b': 'Qwen/Qwen2.5-VL-72B-Instruct'}   # ~146 GB in bf16: --quant 4bit (~42 GB) on an 80 GB A100, or --multi_gpu
 HERE = os.environ.get('SPATIAL_LLM_WORK') or os.path.dirname(os.path.abspath(__file__))
 
 

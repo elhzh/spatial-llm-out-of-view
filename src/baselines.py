@@ -12,6 +12,7 @@ Usage (workspace prepared; SPATIAL_LLM_WORK=<workspace> PYTHONPATH=src):
   python baselines.py model --model 7b                       # plain 7B (needs a ~24 GB GPU)
   python baselines.py model --model 7b --quant 4bit          # 7B on a free 16 GB T4 (4-bit; run 3b --quant 4bit as its check)
   python baselines.py model --model 7b --multi_gpu           # 7B unquantized over 2 GPUs (Kaggle 2x T4)
+  python baselines.py model --model 32b                      # bigger models (cluster): 32b on an 80 GB A100, 72b with --quant 4bit
   python baselines.py model --model 3b --lora w1k_s0.pt --name model_w
   python baselines.py calc --src exact
   python baselines.py calc --src est                         # needs <split>_est_tracks.json
@@ -101,7 +102,7 @@ def run_from_sts(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['model', 'calc', 'from_sts'])
-    ap.add_argument('--model', default='3b', help="'3b', '7b' or a Hugging Face model id")
+    ap.add_argument('--model', default='3b', help="'3b', '7b', '32b', '72b' or a Hugging Face model id")
     ap.add_argument('--lora', default='')
     ap.add_argument('--device', default='auto'); ap.add_argument('--dtype', default='auto')
     ap.add_argument('--quant', default='none', choices=['none', '8bit', '4bit'],
